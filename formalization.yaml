@@ -1,0 +1,49 @@
+version: v0.4
+project:
+  name: "JSP-000658: Erdős Problem #801 (Dense Small Subgraphs When Independence Number Is Small)"
+  description: "Complete, clean-room, pure-Mathlib Lean 4 (v4.36.0) formalization of Erdős Problem #801 (JSP-000658, Alon 1996): there exists c > 0 such that for all sufficiently large n, every n-vertex graph G with independence number at most √n contains a subset S of at most √n vertices inducing at least c · √n · log n edges."
+  authors:
+  - haoruilee
+  responsible_maintainers:
+  - haoruilee
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  msc2020:
+  - 05C35
+  - 05C55
+  - 05D40
+  - 68V20
+sources:
+- title: "Independence numbers of locally sparse graphs and a Ramsey type problem"
+  authors:
+  - Noga Alon
+  type: paper
+  location: "https://doi.org/10.1002/(sici)1098-2418(199610)9:3%3C271::aid-rsa1%3E3.0.co;2-u"
+  relationship: formalizes
+  note: "Random Structures & Algorithms 9(3) (1996), 271-278; clean-room pure-Mathlib formalization proving Alon's theorem for Erdős Problem '#801' via a self-contained integral-form proof of Shearer's (1983) bound on triangle-free graphs."
+- title: "Formal Conjectures: ErdosProblems/801.lean"
+  type: formalization
+  location: "https://github.com/google-deepmind/formal-conjectures/blob/d9f6ffa8dd7fc2b8b597dd1f7a824d27b12b88af/FormalConjectures/ErdosProblems/801.lean"
+  relationship: background
+  note: "Verbatim statement source for Erdos801.erdos_801 (Erdős Problem '#801')."
+status:
+  scope: "Complete unconditional pure-Mathlib proof of Erdos801.erdos_801 and verification bridge JSP000658Audit.erdos_801_bridge."
+  toolchain: leanprover/lean4:v4.36.0
+  target_theorems:
+  - Erdos801.erdos_801
+  - JSP000658Audit.erdos_801_bridge
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: AI coding agents under human direction and independent verification
+    prompting_notes: "Directed, reviewed, and verified by @haoruilee; clean-room pure-Mathlib v4.36.0 proof with zero sorry, zero custom axioms, and zero native_decide."
+review:
+  status: "Pre-submission verification in progress; independent maintainer review pending."
