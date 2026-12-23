@@ -60,4 +60,4 @@ done
 
 ## Provenance & License
 
-Licensed under Apache-2.0 (see `LICENSE` and `THIRD_PARTY.md`). Clean-room formalization by `@haoruilee`; no third-party proof libraries or competitor Lean files were used or consulted. Note that `plby/lean-proofs` independently hosts an upstream formalization of Erdős Problem #801 outside this repository (and open PR `#785` on `TheJustinSunPrize/awards` is a `plby`-reuse wrapper disclaiming first formalization).
+Licensed under Apache-2.0 (see `LICENSE` and `THIRD_PARTY.md`). Clean-room formalization by `@haoruilee`; no third-party proof libraries or competitor Lean files were used or consulted. Note that an independent upstream formalization of Erdős Problem #801 exists outside this repository (and open PR `#785` on `TheJustinSunPrize/awards` is a reuse wrapper disclaiming first formalization).
