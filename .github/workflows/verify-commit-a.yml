@@ -1,0 +1,71 @@
+name: Verify Proof Commit A
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-commit-a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out locked Proof Commit A
+        uses: actions/checkout@v4
+        with:
+          ref: c1d07ab712da90da4f327674038659d8a6316d23
+
+      - name: Install elan and Lean v4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Download Mathlib cache and build all targets
+        run: |
+          lake exe cache get
+          lake build JSP000658 Solution Challenge verification.SemanticBridge
+
+      - name: Verify non-Challenge modules with --trust=0 -DwarningAsError=true
+        run: |
+          for f in JSP000658/Shearer.lean JSP000658/Main.lean JSP000658.lean Solution.lean verification/SemanticBridge.lean; do
+            lake env lean --trust=0 -DwarningAsError=true "$f"
+          done
+
+      - name: Verify strict Expr equality (Challenge vs Solution) and standard axioms
+        run: |
+          lake env lean --trust=0 --stdin <<'EOF'
+          import Lean
+          open Lean
+          #eval show IO Unit from do
+            initSearchPath (← findSysroot)
+            let envC ← importModules #[{ module := `Challenge }] {}
+            let envS ← importModules #[{ module := `Solution }] {}
+            let name := `Erdos801.erdos_801
+            let some ciC := envC.find? name | throw <| IO.userError s!"missing in Challenge: {name}"
+            let some ciS := envS.find? name | throw <| IO.userError s!"missing in Solution: {name}"
+            if ciC.levelParams != ciS.levelParams || ciC.type != ciS.type then
+              throw <| IO.userError "STRICT_EXPR_EQ mismatch"
+            IO.println s!"STRICT_EXPR_EQ {name}: lpEq=true tyEq=true lp={ciC.levelParams}"
+          EOF
+          lake env lean --trust=0 --stdin <<'EOF'
+          import Solution
+          /-- info: 'Erdos801.erdos_801' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+          #guard_msgs in
+          #print axioms Erdos801.erdos_801
+          EOF
+          lake env lean --trust=0 --stdin <<'EOF'
+          import verification.SemanticBridge
+          /-- info: 'JSP000658Audit.erdos_801_bridge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+          #guard_msgs in
+          #print axioms JSP000658Audit.erdos_801_bridge
+          EOF
+
+      - name: Replay leaf modules with leanchecker
+        run: |
+          for mod in JSP000658.Shearer JSP000658.Main verification.SemanticBridge Solution; do
+            lake env leanchecker "$mod"
+          done
